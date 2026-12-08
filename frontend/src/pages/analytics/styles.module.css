@@ -1,0 +1,32 @@
+.analytics-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.analytics-error {
+  color: #b91c1c;
+  background: #fee2e2;
+  padding: 8px 12px;
+}
+
+.empty-box {
+  border: 1px solid #ddd;
+  padding: 20px;
+  margin: 16px 0;
+  background: #fafafa;
+}
+
+.empty-text {
+  margin-top: 0;
+  margin-bottom: 12px;
+  color: #444;
+}
+
+.charts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  margin: 16px 0;
+}

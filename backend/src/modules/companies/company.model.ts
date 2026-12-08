@@ -86,8 +86,8 @@ export class Company {
       );
     }
 
-    const teamOutput = this.employees.reduce(
-      (sum, emp) => sum + emp.productivity * 15,
+    const teamOutput = this.employees.reduce( // TODO: balance
+      (sum, emp) => sum + emp.productivity * 45,
       0,
     );
     const revenue = Math.round(
@@ -131,10 +131,11 @@ export class Company {
   }
 
   private calculateStage(balance: number): CompanyStage {
-    if (balance >= 100000) return "Exit";
-    if (balance >= 40000) return "Corporation";
-    if (balance >= 15000) return "Growing Company";
-    if (balance >= 8000) return "Small Startup";
+    // TODO: balance
+    if (balance >= 25000) return "Exit";
+    if (balance >= 16000) return "Corporation";
+    if (balance >= 10000) return "Growing Company";
+    if (balance >= 6500) return "Small Startup";
     return "Garage";
   }
 

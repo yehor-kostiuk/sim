@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { companiesRouter } from "./companies/companies";
+import { actionsRouter } from "./actions/actions";
 
 export const apiRouter = Router();
 
@@ -8,3 +9,4 @@ apiRouter.get("/health", (_req, res) => {
 });
 
 apiRouter.use("/companies", companiesRouter);
+apiRouter.use("/companies", actionsRouter);

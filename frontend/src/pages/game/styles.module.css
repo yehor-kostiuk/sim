@@ -4,10 +4,18 @@
   align-items: center;
 }
 
+.header-links {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+
 .game-error {
   color: #b91c1c;
   background: #fee2e2;
   padding: 8px 12px;
+  margin: 12px 0;
 }
 
 .game-banner {
@@ -41,6 +49,78 @@
 .stat-label {
   font-size: 13px;
   color: #666;
+}
+
+.section-block {
+  margin: 24px 0;
+  padding: 16px;
+  border: 1px solid #ddd;
+}
+
+.section-title {
+  margin-top: 0;
+  margin-bottom: 12px;
+  font-size: 18px;
+}
+
+.actions-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.hire-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.action-button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid #ccc;
+  background: #fafafa;
+  cursor: pointer;
+  text-align: left;
+}
+
+.action-button:hover:not(:disabled) {
+  background: #f0f0f0;
+}
+
+.action-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.action-meta {
+  font-size: 12px;
+  color: #555;
+}
+
+.team-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.team-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  border: 1px solid #eee;
+}
+
+.empty-text {
+  color: #666;
+  margin: 0;
 }
 
 .game-actions {

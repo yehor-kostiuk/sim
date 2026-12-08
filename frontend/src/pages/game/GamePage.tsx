@@ -1,17 +1,58 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import type { CompanyDto } from "@sim/shared";
+import type {
+  CompanyDto,
+  EmployeeRole,
+  PerformActionRequest,
+} from "@sim/shared";
 import { apiRequest } from "../../api/client";
 import { AppRoute } from "../../enums/app-route";
 
 import styles from "./styles.module.css";
+
+const HIRE_OPTIONS: {
+  role: EmployeeRole;
+  label: string;
+  cost: number;
+  salary: number;
+  productivity: number;
+}[] = [
+  {
+    role: "Developer",
+    label: "Developer",
+    cost: 1000,
+    salary: 600,
+    productivity: 20,
+  },
+  {
+    role: "Designer",
+    label: "Designer",
+    cost: 800,
+    salary: 500,
+    productivity: 15,
+  },
+  {
+    role: "Marketer",
+    label: "Marketer",
+    cost: 800,
+    salary: 500,
+    productivity: 14,
+  },
+  {
+    role: "Manager",
+    label: "Manager",
+    cost: 900,
+    salary: 550,
+    productivity: 16,
+  },
+];
 
 export function GamePage() {
   const { id } = useParams<{ id: string }>();
   const [company, setCompany] = useState<CompanyDto | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
-  const [isSimulating, setIsSimulating] = useState(false);
+  const [isBusy, setIsBusy] = useState(false);
 
   useEffect(() => {
     if (!id) return;
@@ -21,10 +62,33 @@ export function GamePage() {
       .catch((err: Error) => setLoadError(err.message));
   }, [id]);
 
+  const handleAction = async (payload: PerformActionRequest) => {
+    if (!id) return;
+    setActionError(null);
+    setIsBusy(true);
+
+    try {
+      const updated = await apiRequest<CompanyDto>(
+        `/api/companies/${id}/actions`,
+        {
+          method: "POST",
+          body: JSON.stringify(payload),
+        },
+      );
+      setCompany(updated);
+    } catch (err) {
+      setActionError(
+        err instanceof Error ? err.message : "Не вдалося виконати дію",
+      );
+    } finally {
+      setIsBusy(false);
+    }
+  };
+
   const handleAdvanceWeek = async () => {
     if (!id) return;
     setActionError(null);
-    setIsSimulating(true);
+    setIsBusy(true);
 
     try {
       const updated = await apiRequest<CompanyDto>(
@@ -39,7 +103,7 @@ export function GamePage() {
         err instanceof Error ? err.message : "Не вдалося завершити тиждень",
       );
     } finally {
-      setIsSimulating(false);
+      setIsBusy(false);
     }
   };
 
@@ -56,8 +120,6 @@ export function GamePage() {
     return <p>Завантаження даних компанії...</p>;
   }
 
-  console.log(company)
-
   const isGameOver = company.state !== "Active";
   const bannerVariantClass =
     company.state === "Completed"
@@ -68,7 +130,10 @@ export function GamePage() {
     <div>
       <div className={styles["game-header"]}>
         <h1>{company.name}</h1>
-        <Link to={AppRoute.ROOT}>← Усі компанії</Link>
+        <div className={styles["header-links"]}>
+          <Link to={`/companies/${company.id}/analytics`}>Аналітика компанії →</Link>
+          <Link to={AppRoute.ROOT}>← Усі компанії</Link>
+        </div>
       </div>
 
       {actionError && <p className={styles["game-error"]}>{actionError}</p>}
@@ -108,16 +173,104 @@ export function GamePage() {
         </div>
       </div>
 
+      <div className={styles["section-block"]}>
+        <h2 className={styles["section-title"]}>
+          Управлінські дії тижня (залишилось: {company.actionsRemaining}/3)
+        </h2>
+
+        <div className={styles["actions-grid"]}>
+          <button
+            type="button"
+            disabled={isBusy || isGameOver}
+            onClick={() => handleAction({ type: "IMPROVE_PRODUCT" })}
+            className={styles["action-button"]}
+          >
+            <strong>Покращити продукт</strong>
+            <span className={styles["action-meta"]}>
+              Вартість: $800 | +5 Якість
+            </span>
+          </button>
+
+          <button
+            type="button"
+            disabled={isBusy || isGameOver}
+            onClick={() => handleAction({ type: "MARKETING" })}
+            className={styles["action-button"]}
+          >
+            <strong>Запустити рекламу</strong>
+            <span className={styles["action-meta"]}>
+              Вартість: $700 | +5 Репутація
+            </span>
+          </button>
+
+          <button
+            type="button"
+            disabled={isBusy || isGameOver}
+            onClick={() => handleAction({ type: "BONUS" })}
+            className={styles["action-button"]}
+          >
+            <strong>Виплатити бонус</strong>
+            <span className={styles["action-meta"]}>
+              Вартість: $400 | +15 Задоволеність
+            </span>
+          </button>
+        </div>
+
+        <h3 className={styles["section-title"]}>Найм працівника</h3>
+        <div className={styles["hire-grid"]}>
+          {HIRE_OPTIONS.map((item) => (
+            <button
+              key={item.role}
+              type="button"
+              disabled={isBusy || isGameOver}
+              onClick={() => handleAction({ type: "HIRE", role: item.role })}
+              className={styles["action-button"]}
+            >
+              <strong>{item.label}</strong>
+              <span className={styles["action-meta"]}>
+                Найм: ${item.cost} | ЗП: ${item.salary}/тиж
+              </span>
+              <span className={styles["action-meta"]}>
+                Продуктивність: +{item.productivity}
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className={styles["section-block"]}>
+        <h2 className={styles["section-title"]}>
+          Команда компанії ({company.employees.length})
+        </h2>
+        {company.employees.length === 0 ? (
+          <p className={styles["empty-text"]}>
+            У штаті поки немає працівників. Найміть першого спеціаліста вище.
+          </p>
+        ) : (
+          <ul className={styles["team-list"]}>
+            {company.employees.map((emp) => (
+              <li key={emp.id} className={styles["team-item"]}>
+                <div>
+                  <strong>{emp.name}</strong> — {emp.role}
+                </div>
+                <div className={styles["action-meta"]}>
+                  ЗП: ${emp.salary}/тиж | Продуктивність: {emp.productivity} |
+                  Задоволеність: {emp.satisfaction}%
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
       <div className={styles["game-actions"]}>
         <button
           type="button"
           onClick={handleAdvanceWeek}
-          disabled={isSimulating || isGameOver}
+          disabled={isBusy || isGameOver}
           className={styles["advance-button"]}
         >
-          {isSimulating
-            ? "Розрахунок..."
-            : `Завершити тиждень ${company.currentWeek} →`}
+          {isBusy ? "Обробка..." : `Завершити тиждень ${company.currentWeek} →`}
         </button>
       </div>
 

@@ -3,3 +3,5 @@ dist/
 .env
 *.db
 *.sqlite
+.DS_Store
+**/.DS_Store
