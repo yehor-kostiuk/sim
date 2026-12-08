@@ -1,0 +1,45 @@
+.start-form {
+  display: flex;
+  gap: 8px;
+  margin: 16px 0;
+}
+
+.start-input {
+  padding: 8px;
+  width: 280px;
+}
+
+.start-button {
+  padding: 8px 16px;
+}
+
+.start-error {
+  color: #b91c1c;
+  background: #fee2e2;
+  padding: 8px 12px;
+}
+
+.start-divider {
+  margin: 24px 0;
+  border: none;
+  border-top: 1px solid #ddd;
+}
+
+.start-empty {
+  color: #666;
+}
+
+.company-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.company-item {
+  border: 1px solid #ddd;
+  padding: 12px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
