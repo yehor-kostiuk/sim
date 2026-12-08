@@ -29,6 +29,24 @@ export class CompanyController {
     }
   };
 
+  advanceWeek = (req: Request, res: Response): void => {
+    try {
+      const company = this.service.advanceWeek(String(req.params.id));
+      res.status(200).json(company);
+    } catch (err) {
+      this.handleError(res, err);
+    }
+  };
+
+  getSnapshots = (req: Request, res: Response): void => {
+    try {
+      const snapshots = this.service.getCompanySnapshots(String(req.params.id));
+      res.status(200).json(snapshots);
+    } catch (err) {
+      this.handleError(res, err);
+    }
+  };
+
   private handleError(res: Response, err: unknown): void {
     if (err instanceof DomainError) {
       const body: ApiError = { code: err.code, message: err.message };

@@ -11,3 +11,5 @@ export const companiesRouter = Router();
 companiesRouter.post("/", companyController.create);
 companiesRouter.get("/", companyController.getAll);
 companiesRouter.get("/:id", companyController.getById);
+companiesRouter.post("/:id/advance-week", companyController.advanceWeek);
+companiesRouter.get("/:id/snapshots", companyController.getSnapshots);

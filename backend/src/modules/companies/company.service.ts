@@ -1,4 +1,8 @@
-import { CompanyDto, CreateCompanyRequest } from "@sim/shared";
+import {
+  CompanyDto,
+  CreateCompanyRequest,
+  WeeklySnapshotDto,
+} from "@sim/shared";
 import { DomainError } from "../../shared/domain-error";
 import { Company } from "./company.model";
 import { ICompanyRepository } from "./company.repository";
@@ -39,5 +43,36 @@ export class CompanyService {
     }
 
     return company.toDto();
+  }
+
+  advanceWeek(id: string): CompanyDto {
+    const company = this.repository.findById(id);
+
+    if (!company) {
+      throw new DomainError(
+        404,
+        "COMPANY_NOT_FOUND",
+        "Компанію з таким ідентифікатором не знайдено.",
+      );
+    }
+
+    company.advanceWeek();
+    this.repository.save(company);
+
+    return company.toDto();
+  }
+
+  getCompanySnapshots(id: string): WeeklySnapshotDto[] {
+    const company = this.repository.findById(id);
+
+    if (!company) {
+      throw new DomainError(
+        404,
+        "COMPANY_NOT_FOUND",
+        "Компанію з таким ідентифікатором не знайдено.",
+      );
+    }
+
+    return [...company.snapshots];
   }
 }

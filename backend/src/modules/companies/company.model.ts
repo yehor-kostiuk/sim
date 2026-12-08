@@ -7,6 +7,7 @@ import {
   GameEventDto,
   WeeklySnapshotDto,
 } from "@sim/shared";
+import { DomainError } from "../../shared/domain-error";
 
 export class Company {
   public id: string;
@@ -66,6 +67,75 @@ export class Company {
       ],
       activeEvent: null,
     });
+  }
+
+  advanceWeek(): void {
+    if (this.state !== "Active") {
+      throw new DomainError(
+        400,
+        "GAME_OVER",
+        "Гру для цієї компанії вже завершено.",
+      );
+    }
+
+    if (this.activeEvent !== null) {
+      throw new DomainError(
+        409,
+        "UNRESOLVED_EVENT",
+        "Спочатку прийміть рішення щодо поточної події тижня.",
+      );
+    }
+
+    const teamOutput = this.employees.reduce(
+      (sum, emp) => sum + emp.productivity * 15,
+      0,
+    );
+    const revenue = Math.round(
+      this.productQuality * 50 + this.reputation * 30 + teamOutput,
+    );
+
+    const fixedOverhead = 500;
+    const salaries = this.employees.reduce((sum, emp) => sum + emp.salary, 0);
+    const expenses = fixedOverhead + salaries;
+
+    this.balance = this.balance + revenue - expenses;
+
+    this.employees = this.employees
+      .map((emp) => ({
+        ...emp,
+        satisfaction: (emp.satisfaction ?? 70) - 10,
+      }))
+      .filter((emp) => emp.satisfaction > 0);
+
+    this.currentWeek += 1;
+    this.actionsRemaining = 3;
+
+    if (this.balance <= 0) {
+      this.state = "Bankrupt";
+    } else {
+      this.stage = this.calculateStage(this.balance);
+      if (this.stage === "Exit") {
+        this.state = "Completed";
+      }
+    }
+
+    this.snapshots.push({
+      weekNumber: this.currentWeek,
+      revenue,
+      expenses,
+      endingBalance: this.balance,
+      reputation: this.reputation,
+      productQuality: this.productQuality,
+      teamSize: this.employees.length,
+    });
+  }
+
+  private calculateStage(balance: number): CompanyStage {
+    if (balance >= 100000) return "Exit";
+    if (balance >= 40000) return "Corporation";
+    if (balance >= 15000) return "Growing Company";
+    if (balance >= 8000) return "Small Startup";
+    return "Garage";
   }
 
   toDto(): CompanyDto {
