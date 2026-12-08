@@ -1,0 +1,26 @@
+.game-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.game-error {
+  color: #b91c1c;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin: 16px 0;
+}
+
+.stat-card {
+  border: 1px solid #ddd;
+  padding: 12px;
+}
+
+.stat-label {
+  font-size: 13px;
+  color: #666;
+}
