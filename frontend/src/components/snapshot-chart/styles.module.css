@@ -1,0 +1,27 @@
+.chart-card {
+  border: 1px solid #ddd;
+  padding: 16px;
+  background: #fff;
+}
+
+.chart-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 12px;
+}
+
+.chart-title {
+  margin: 0;
+  font-size: 16px;
+}
+
+.chart-latest {
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.chart-container {
+  width: 100%;
+  height: 200px;
+}
