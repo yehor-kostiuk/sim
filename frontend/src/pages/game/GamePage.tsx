@@ -4,9 +4,11 @@ import type {
   CompanyDto,
   EmployeeRole,
   PerformActionRequest,
+  ResolveEventRequest,
 } from "@sim/shared";
 import { apiRequest } from "../../api/client";
 import { AppRoute } from "../../enums/app-route";
+import { EventModal } from "../../components/event-modal/EventModal";
 
 import styles from "./styles.module.css";
 
@@ -52,6 +54,7 @@ export function GamePage() {
   const [company, setCompany] = useState<CompanyDto | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [eventError, setEventError] = useState<string | null>(null);
   const [isBusy, setIsBusy] = useState(false);
 
   useEffect(() => {
@@ -107,6 +110,30 @@ export function GamePage() {
     }
   };
 
+  const handleResolveEvent = async (optionId: string) => {
+    if (!id) return;
+    setEventError(null);
+    setIsBusy(true);
+
+    try {
+      const payload: ResolveEventRequest = { optionId };
+      const updated = await apiRequest<CompanyDto>(
+        `/api/companies/${id}/events/resolve`,
+        {
+          method: "POST",
+          body: JSON.stringify(payload),
+        },
+      );
+      setCompany(updated);
+    } catch (err) {
+      setEventError(
+        err instanceof Error ? err.message : "Не вдалося обробити подію",
+      );
+    } finally {
+      setIsBusy(false);
+    }
+  };
+
   if (loadError) {
     return (
       <div>
@@ -121,6 +148,7 @@ export function GamePage() {
   }
 
   const isGameOver = company.state !== "Active";
+  const isBlocked = isGameOver || company.activeEvent !== null;
   const bannerVariantClass =
     company.state === "Completed"
       ? styles["game-banner-completed"]
@@ -131,10 +159,22 @@ export function GamePage() {
       <div className={styles["game-header"]}>
         <h1>{company.name}</h1>
         <div className={styles["header-links"]}>
-          <Link to={`/companies/${company.id}/analytics`}>Аналітика компанії →</Link>
+          <Link to={`/companies/${company.id}/analytics`}>
+            Аналітика компанії →
+          </Link>
           <Link to={AppRoute.ROOT}>← Усі компанії</Link>
         </div>
       </div>
+
+      {company.activeEvent && (
+        <EventModal
+          event={company.activeEvent}
+          weekNumber={company.currentWeek}
+          error={eventError}
+          isBusy={isBusy}
+          onSelectOption={handleResolveEvent}
+        />
+      )}
 
       {actionError && <p className={styles["game-error"]}>{actionError}</p>}
 
@@ -181,7 +221,7 @@ export function GamePage() {
         <div className={styles["actions-grid"]}>
           <button
             type="button"
-            disabled={isBusy || isGameOver}
+            disabled={isBusy || isBlocked}
             onClick={() => handleAction({ type: "IMPROVE_PRODUCT" })}
             className={styles["action-button"]}
           >
@@ -193,7 +233,7 @@ export function GamePage() {
 
           <button
             type="button"
-            disabled={isBusy || isGameOver}
+            disabled={isBusy || isBlocked}
             onClick={() => handleAction({ type: "MARKETING" })}
             className={styles["action-button"]}
           >
@@ -205,7 +245,7 @@ export function GamePage() {
 
           <button
             type="button"
-            disabled={isBusy || isGameOver}
+            disabled={isBusy || isBlocked}
             onClick={() => handleAction({ type: "BONUS" })}
             className={styles["action-button"]}
           >
@@ -222,7 +262,7 @@ export function GamePage() {
             <button
               key={item.role}
               type="button"
-              disabled={isBusy || isGameOver}
+              disabled={isBusy || isBlocked}
               onClick={() => handleAction({ type: "HIRE", role: item.role })}
               className={styles["action-button"]}
             >
@@ -267,7 +307,7 @@ export function GamePage() {
         <button
           type="button"
           onClick={handleAdvanceWeek}
-          disabled={isBusy || isGameOver}
+          disabled={isBusy || isBlocked}
           className={styles["advance-button"]}
         >
           {isBusy ? "Обробка..." : `Завершити тиждень ${company.currentWeek} →`}

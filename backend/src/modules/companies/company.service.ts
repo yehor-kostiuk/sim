@@ -4,11 +4,15 @@ import {
   WeeklySnapshotDto,
 } from "@sim/shared";
 import { DomainError } from "../../shared/domain-error";
+import { EventEngine } from "../events/event.engine";
 import { Company } from "./company.model";
 import { ICompanyRepository } from "./company.repository";
 
 export class CompanyService {
-  constructor(private readonly repository: ICompanyRepository) {}
+  constructor(
+    private readonly repository: ICompanyRepository,
+    private readonly eventEngine: EventEngine,
+  ) {}
 
   createCompany(dto: CreateCompanyRequest): CompanyDto {
     const trimmedName = dto?.name?.trim() ?? "";
@@ -57,6 +61,11 @@ export class CompanyService {
     }
 
     company.advanceWeek();
+
+    if (company.state === "Active") {
+      company.activeEvent = this.eventEngine.generateRandomEvent();
+    }
+
     this.repository.save(company);
 
     return company.toDto();

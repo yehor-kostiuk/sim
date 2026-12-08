@@ -1,0 +1,84 @@
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 1000;
+}
+
+.modal-dialog {
+  background: #ffffff;
+  border: 1px solid #ccc;
+  padding: 24px;
+  width: 100%;
+  max-width: 560px;
+}
+
+.event-badge {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: bold;
+  color: #1d4ed8;
+  background: #dbeafe;
+  padding: 4px 8px;
+  margin-bottom: 12px;
+}
+
+.event-title {
+  margin-top: 0;
+  margin-bottom: 8px;
+  font-size: 20px;
+}
+
+.event-description {
+  margin-top: 0;
+  margin-bottom: 16px;
+  color: #333;
+  line-height: 22px;
+}
+
+.event-error {
+  color: #b91c1c;
+  background: #fee2e2;
+  padding: 8px 12px;
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+
+.options-list {
+  display: grid;
+  gap: 10px;
+}
+
+.option-button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid #ccc;
+  background: #fafafa;
+  cursor: pointer;
+  text-align: left;
+}
+
+.option-button:hover:not(:disabled) {
+  background: #f0f4ff;
+  border-color: #2563eb;
+}
+
+.option-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.option-meta {
+  font-size: 12px;
+  color: #555;
+}

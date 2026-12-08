@@ -1,9 +1,11 @@
 import { Router } from "express";
+import { EventEngine } from "../events/event.engine";
 import { companyRepository } from "./company.repository";
 import { CompanyService } from "./company.service";
 import { CompanyController } from "./company.controller";
 
-const companyService = new CompanyService(companyRepository);
+const eventEngine = new EventEngine();
+const companyService = new CompanyService(companyRepository, eventEngine);
 const companyController = new CompanyController(companyService);
 
 export const companiesRouter = Router();
