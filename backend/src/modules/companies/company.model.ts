@@ -69,6 +69,15 @@ export class Company {
     });
   }
 
+  static rehydrate(data: CompanyDto): Company {
+    return new Company({
+      ...data,
+      employees: [...data.employees],
+      snapshots: [...data.snapshots],
+      activeEvent: data.activeEvent ?? null,
+    });
+  }
+
   advanceWeek(): void {
     if (this.state !== "Active") {
       throw new DomainError(
@@ -86,7 +95,8 @@ export class Company {
       );
     }
 
-    const teamOutput = this.employees.reduce( // TODO: balance
+    const teamOutput = this.employees.reduce(
+      // TODO: balance
       (sum, emp) => sum + emp.productivity * 45,
       0,
     );
