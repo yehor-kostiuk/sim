@@ -1,4 +1,5 @@
 import { PrismaClient } from "@prisma/client";
+import { prisma } from "../../db/prisma";
 import {
   CompanyDto,
   CompanyStage,
@@ -212,4 +213,7 @@ export class PrismaCompanyRepository implements ICompanyRepository {
   }
 }
 
-export const companyRepository = new InMemoryCompanyRepository();
+export const companyRepository: ICompanyRepository =
+  process.env.STORAGE_MODE === "memory"
+    ? new InMemoryCompanyRepository()
+    : new PrismaCompanyRepository(prisma);
