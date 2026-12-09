@@ -3,6 +3,9 @@ on: [push, pull_request]
 jobs:
   ci-pipeline:
     runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/startup_simulator
+      STORAGE_MODE: memory
     steps:
       - uses: actions/checkout@v4
       - name: Use Node.js
@@ -14,10 +17,17 @@ jobs:
       - name: restore
         run: npm install
 
-      - name: build
+      - name: build shared
+        run: npm run build --workspace=shared
+
+      - name: generate prisma client
+        working-directory: ./backend
+        run: npx prisma generate
+
+      - name: build backend
         working-directory: ./backend
         run: npm run build
 
-      - name: test
+      - name: test backend
         working-directory: ./backend
         run: npm test
