@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import type {
   CompanyDto,
   EmployeeRole,
@@ -51,6 +51,7 @@ const HIRE_OPTIONS: {
 
 export function GamePage() {
   const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
   const [company, setCompany] = useState<CompanyDto | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -134,6 +135,24 @@ export function GamePage() {
     }
   };
 
+  const handleDeleteCompany = async () => {
+    if (!id || !company) return;
+    setActionError(null);
+    setIsBusy(true);
+
+    try {
+      await apiRequest<void>(`/api/companies/${id}`, {
+        method: "DELETE",
+      });
+      navigate(AppRoute.ROOT);
+    } catch (err) {
+      setActionError(
+        err instanceof Error ? err.message : "Не вдалося видалити компанію",
+      );
+      setIsBusy(false);
+    }
+  };
+
   if (loadError) {
     return (
       <div>
@@ -159,10 +178,23 @@ export function GamePage() {
       <div className={styles["game-header"]}>
         <h1>{company.name}</h1>
         <div className={styles["header-links"]}>
-          <Link to={`/companies/${company.id}/analytics`}>
+          <Link
+            to={`/companies/${company.id}/analytics`}
+            className={`${styles["nav-button"]} ${styles["analytics-button"]}`}
+          >
             Аналітика компанії →
           </Link>
-          <Link to={AppRoute.ROOT}>← Усі компанії</Link>
+          <Link to={AppRoute.ROOT} className={styles["nav-button"]}>
+            ← Усі компанії
+          </Link>
+          <button
+            type="button"
+            disabled={isBusy || company.activeEvent !== null}
+            onClick={handleDeleteCompany}
+            className={styles["delete-button"]}
+          >
+            Видалити компанію
+          </button>
         </div>
       </div>
 
@@ -195,7 +227,7 @@ export function GamePage() {
             {company.stage} ({company.state})
           </strong>
         </div>
-        <div className={styles["stat-card"]}>
+        <div className={styles["stat-label"]}>
           <div className={styles["stat-label"]}>Баланс</div>
           <strong>${company.balance}</strong>
         </div>
