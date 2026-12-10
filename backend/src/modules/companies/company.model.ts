@@ -3,11 +3,13 @@ import {
   CompanyDto,
   CompanyStage,
   CompanyState,
+  DismissalDto,
   EmployeeDto,
   GameEventDto,
   WeeklySnapshotDto,
 } from "@sim/shared";
 import { DomainError } from "../../shared/domain-error";
+import { EmployeeRetentionRule } from "./employee-retention.rule";
 
 export class Company {
   public id: string;
@@ -21,6 +23,8 @@ export class Company {
   public actionsRemaining: number;
   public employees: EmployeeDto[];
   public snapshots: WeeklySnapshotDto[];
+  public dismissals: DismissalDto[];
+  public warnings: string[];
   public activeEvent: GameEventDto | null;
 
   constructor(data: CompanyDto) {
@@ -35,6 +39,8 @@ export class Company {
     this.actionsRemaining = data.actionsRemaining;
     this.employees = data.employees;
     this.snapshots = data.snapshots;
+    this.dismissals = data.dismissals ?? [];
+    this.warnings = data.warnings ?? [];
     this.activeEvent = data.activeEvent;
   }
 
@@ -65,6 +71,8 @@ export class Company {
           teamSize: 0,
         },
       ],
+      dismissals: [],
+      warnings: [],
       activeEvent: null,
     });
   }
@@ -74,11 +82,15 @@ export class Company {
       ...data,
       employees: [...data.employees],
       snapshots: [...data.snapshots],
+      dismissals: [...(data.dismissals ?? [])],
+      warnings: [...(data.warnings ?? [])],
       activeEvent: data.activeEvent ?? null,
     });
   }
 
-  advanceWeek(): void {
+  advanceWeek(
+    retentionRule: EmployeeRetentionRule = new EmployeeRetentionRule(),
+  ): void {
     if (this.state !== "Active") {
       throw new DomainError(
         400,
@@ -96,7 +108,6 @@ export class Company {
     }
 
     const teamOutput = this.employees.reduce(
-      // TODO: balance
       (sum, emp) => sum + emp.productivity * 45,
       0,
     );
@@ -110,15 +121,23 @@ export class Company {
 
     this.balance = this.balance + revenue - expenses;
 
-    this.employees = this.employees
-      .map((emp) => ({
-        ...emp,
-        satisfaction: (emp.satisfaction ?? 70) - 10,
-      }))
-      .filter((emp) => emp.satisfaction > 0);
+    const retention = retentionRule.evaluate(this.employees);
+    this.employees = retention.retained;
+    this.warnings = retention.warnings;
 
     this.currentWeek += 1;
     this.actionsRemaining = 3;
+
+    for (const emp of retention.dismissed) {
+      this.dismissals.push({
+        id: randomUUID(),
+        weekNumber: this.currentWeek,
+        employeeName: emp.name,
+        role: emp.role,
+        reason: "Рівень задоволеності знизився до 0%",
+        createdAt: new Date().toISOString(),
+      });
+    }
 
     if (this.balance <= 0) {
       this.state = "Bankrupt";
@@ -141,7 +160,6 @@ export class Company {
   }
 
   private calculateStage(balance: number): CompanyStage {
-    // TODO: balance
     if (balance >= 25000) return "Exit";
     if (balance >= 16000) return "Corporation";
     if (balance >= 10000) return "Growing Company";
@@ -162,6 +180,8 @@ export class Company {
       actionsRemaining: this.actionsRemaining,
       employees: [...this.employees],
       snapshots: [...this.snapshots],
+      dismissals: [...this.dismissals],
+      warnings: [...this.warnings],
       activeEvent: this.activeEvent,
     };
   }

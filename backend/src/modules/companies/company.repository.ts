@@ -45,6 +45,7 @@ export class PrismaCompanyRepository implements ICompanyRepository {
       include: {
         employees: true,
         snapshots: { orderBy: { weekNumber: "asc" } },
+        dismissals: { orderBy: { createdAt: "desc" } },
       },
       orderBy: { createdAt: "desc" },
     });
@@ -58,6 +59,7 @@ export class PrismaCompanyRepository implements ICompanyRepository {
       include: {
         employees: true,
         snapshots: { orderBy: { weekNumber: "asc" } },
+        dismissals: { orderBy: { createdAt: "desc" } },
       },
     });
 
@@ -66,6 +68,8 @@ export class PrismaCompanyRepository implements ICompanyRepository {
 
   async save(company: Company): Promise<Company> {
     const dto = company.toDto();
+    const warningsJson =
+      dto.warnings.length > 0 ? JSON.stringify(dto.warnings) : null;
 
     await this.prisma.$transaction(async (tx) => {
       await tx.companyRecord.upsert({
@@ -83,6 +87,7 @@ export class PrismaCompanyRepository implements ICompanyRepository {
           activeEventJson: dto.activeEvent
             ? JSON.stringify(dto.activeEvent)
             : null,
+          warningsJson,
         },
         update: {
           name: dto.name,
@@ -96,6 +101,7 @@ export class PrismaCompanyRepository implements ICompanyRepository {
           activeEventJson: dto.activeEvent
             ? JSON.stringify(dto.activeEvent)
             : null,
+          warningsJson,
         },
       });
 
@@ -131,6 +137,23 @@ export class PrismaCompanyRepository implements ICompanyRepository {
           })),
         });
       }
+
+      await tx.dismissalRecord.deleteMany({
+        where: { companyId: dto.id },
+      });
+      if (dto.dismissals.length > 0) {
+        await tx.dismissalRecord.createMany({
+          data: dto.dismissals.map((item) => ({
+            id: item.id,
+            companyId: dto.id,
+            weekNumber: item.weekNumber,
+            employeeName: item.employeeName,
+            role: item.role,
+            reason: item.reason,
+            createdAt: new Date(item.createdAt),
+          })),
+        });
+      }
     });
 
     return company;
@@ -159,6 +182,7 @@ export class PrismaCompanyRepository implements ICompanyRepository {
     currentWeek: number;
     actionsRemaining: number;
     activeEventJson: string | null;
+    warningsJson: string | null;
     employees: Array<{
       id: string;
       name: string;
@@ -175,6 +199,14 @@ export class PrismaCompanyRepository implements ICompanyRepository {
       reputation: number;
       productQuality: number;
       teamSize: number;
+    }>;
+    dismissals: Array<{
+      id: string;
+      weekNumber: number;
+      employeeName: string;
+      role: string;
+      reason: string;
+      createdAt: Date;
     }>;
   }): Company {
     const dto: CompanyDto = {
@@ -204,6 +236,17 @@ export class PrismaCompanyRepository implements ICompanyRepository {
         productQuality: s.productQuality,
         teamSize: s.teamSize,
       })),
+      dismissals: record.dismissals.map((d) => ({
+        id: d.id,
+        weekNumber: d.weekNumber,
+        employeeName: d.employeeName,
+        role: d.role as EmployeeRole,
+        reason: d.reason,
+        createdAt: d.createdAt.toISOString(),
+      })),
+      warnings: record.warningsJson
+        ? (JSON.parse(record.warningsJson) as string[])
+        : [],
       activeEvent: record.activeEventJson
         ? (JSON.parse(record.activeEventJson) as GameEventDto)
         : null,
