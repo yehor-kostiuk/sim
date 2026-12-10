@@ -6,7 +6,6 @@ datasource db {
   provider = "postgresql"
 }
 
-
 model CompanyRecord {
   id               String   @id
   name             String
@@ -18,11 +17,13 @@ model CompanyRecord {
   currentWeek      Int
   actionsRemaining Int
   activeEventJson  String?
+  warningsJson     String?
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
 
-  employees EmployeeRecord[]
-  snapshots WeeklySnapshotRecord[]
+  employees  EmployeeRecord[]
+  snapshots  WeeklySnapshotRecord[]
+  dismissals DismissalRecord[]
 
   @@map("companies")
 }
@@ -57,4 +58,19 @@ model WeeklySnapshotRecord {
 
   @@unique([companyId, weekNumber])
   @@map("weekly_snapshots")
+}
+
+model DismissalRecord {
+  id           String   @id
+  companyId    String
+  weekNumber   Int
+  employeeName String
+  role         String
+  reason       String
+  createdAt    DateTime @default(now())
+
+  company CompanyRecord @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@index([companyId])
+  @@map("dismissals")
 }
