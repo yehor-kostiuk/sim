@@ -1,4 +1,5 @@
 import { EmployeeDto } from "@sim/shared";
+import { DomainError } from "../../shared/domain-error";
 
 export interface RetentionEvaluationResult {
   retained: EmployeeDto[];
@@ -8,6 +9,7 @@ export interface RetentionEvaluationResult {
 
 export class EmployeeRetentionRule {
   static readonly WEEKLY_SATISFACTION_DECAY = 10;
+  static readonly RISK_WARNING_THRESHOLD = 20;
 
   evaluate(employees: EmployeeDto[]): RetentionEvaluationResult {
     const retained: EmployeeDto[] = [];
@@ -16,6 +18,15 @@ export class EmployeeRetentionRule {
 
     for (const emp of employees) {
       const currentSatisfaction = emp.satisfaction ?? 70;
+
+      if (currentSatisfaction < 0 || currentSatisfaction > 100) {
+        throw new DomainError(
+          400,
+          "INVALID_REQUEST",
+          `Некоректне значення задоволеності працівника ${emp.name}: ${currentSatisfaction}%.`,
+        );
+      }
+
       const updatedSatisfaction =
         currentSatisfaction - EmployeeRetentionRule.WEEKLY_SATISFACTION_DECAY;
 
