@@ -39,6 +39,14 @@ export class EmployeeRetentionRule {
         dismissed.push(updatedEmployee);
       } else {
         retained.push(updatedEmployee);
+
+        if (
+          updatedSatisfaction <= EmployeeRetentionRule.RISK_WARNING_THRESHOLD
+        ) {
+          warnings.push(
+            `Ризик звільнення: задоволеність ${emp.name} (${emp.role}) знизилась до ${updatedSatisfaction}%.`,
+          );
+        }
       }
     }
 
