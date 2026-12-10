@@ -17,18 +17,21 @@ export interface ICompanyRepository {
 }
 
 export class InMemoryCompanyRepository implements ICompanyRepository {
-  private readonly storage = new Map<string, Company>();
+  private readonly storage = new Map<string, CompanyDto>();
 
   async findAll(): Promise<Company[]> {
-    return Array.from(this.storage.values());
+    return Array.from(this.storage.values()).map((dto) =>
+      Company.rehydrate(dto),
+    );
   }
 
   async findById(id: string): Promise<Company | undefined> {
-    return this.storage.get(id);
+    const dto = this.storage.get(id);
+    return dto ? Company.rehydrate(dto) : undefined;
   }
 
   async save(company: Company): Promise<Company> {
-    this.storage.set(company.id, company);
+    this.storage.set(company.id, company.toDto());
     return company;
   }
 
