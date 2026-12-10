@@ -11,8 +11,11 @@ export class ActionService {
     private readonly validator: ActionValidator,
   ) {}
 
-  performAction(companyId: string, dto: PerformActionRequest): CompanyDto {
-    const company = this.repository.findById(companyId);
+  async performAction(
+    companyId: string,
+    dto: PerformActionRequest,
+  ): Promise<CompanyDto> {
+    const company = await this.repository.findById(companyId);
 
     if (!company) {
       throw new DomainError(
@@ -62,7 +65,7 @@ export class ActionService {
       }
     }
 
-    this.repository.save(company);
+    await this.repository.save(company);
     return company.toDto();
   }
 }

@@ -6,42 +6,57 @@ import { CompanyService } from "./company.service";
 export class CompanyController {
   constructor(private readonly service: CompanyService) {}
 
-  create = (req: Request, res: Response): void => {
+  create = async (req: Request, res: Response): Promise<void> => {
     try {
-      const company = this.service.createCompany(req.body);
+      const company = await this.service.createCompany(req.body);
       res.status(201).json(company);
     } catch (err) {
       this.handleError(res, err);
     }
   };
 
-  getAll = (_req: Request, res: Response): void => {
-    const companies = this.service.getAllCompanies();
-    res.status(200).json(companies);
+  getAll = async (_req: Request, res: Response): Promise<void> => {
+    try {
+      const companies = await this.service.getAllCompanies();
+      res.status(200).json(companies);
+    } catch (err) {
+      this.handleError(res, err);
+    }
   };
 
-  getById = (req: Request, res: Response): void => {
+  getById = async (req: Request, res: Response): Promise<void> => {
     try {
-      const company = this.service.getCompanyById(String(req.params.id));
+      const company = await this.service.getCompanyById(String(req.params.id));
       res.status(200).json(company);
     } catch (err) {
       this.handleError(res, err);
     }
   };
 
-  advanceWeek = (req: Request, res: Response): void => {
+  advanceWeek = async (req: Request, res: Response): Promise<void> => {
     try {
-      const company = this.service.advanceWeek(String(req.params.id));
+      const company = await this.service.advanceWeek(String(req.params.id));
       res.status(200).json(company);
     } catch (err) {
       this.handleError(res, err);
     }
   };
 
-  getSnapshots = (req: Request, res: Response): void => {
+  getSnapshots = async (req: Request, res: Response): Promise<void> => {
     try {
-      const snapshots = this.service.getCompanySnapshots(String(req.params.id));
+      const snapshots = await this.service.getCompanySnapshots(
+        String(req.params.id),
+      );
       res.status(200).json(snapshots);
+    } catch (err) {
+      this.handleError(res, err);
+    }
+  };
+
+  delete = async (req: Request, res: Response): Promise<void> => {
+    try {
+      await this.service.deleteCompany(String(req.params.id));
+      res.status(204).send();
     } catch (err) {
       this.handleError(res, err);
     }

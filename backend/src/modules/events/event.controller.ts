@@ -1,15 +1,18 @@
-import { Request, Response } from 'express';
-import { ApiError } from '@sim/shared';
-import { DomainError } from '../../shared/domain-error';
-import { EventService } from './event.service';
+import { Request, Response } from "express";
+import { ApiError } from "@sim/shared";
+import { DomainError } from "../../shared/domain-error";
+import { EventService } from "./event.service";
 
 export class EventController {
   constructor(private readonly service: EventService) {}
 
-  resolve = (req: Request, res: Response): void => {
+  resolve = async (req: Request, res: Response): Promise<void> => {
     try {
-      const optionId = String(req.body?.optionId ?? '');
-      const company = this.service.resolveEvent(String(req.params.id), optionId);
+      const optionId = String(req.body?.optionId ?? "");
+      const company = await this.service.resolveEvent(
+        String(req.params.id),
+        optionId,
+      );
       res.status(200).json(company);
     } catch (err) {
       this.handleError(res, err);
@@ -24,8 +27,8 @@ export class EventController {
     }
 
     res.status(500).json({
-      code: 'INTERNAL_ERROR',
-      message: 'Внутрішня помилка сервера.',
+      code: "INTERNAL_ERROR",
+      message: "Внутрішня помилка сервера.",
     } satisfies ApiError);
   }
 }

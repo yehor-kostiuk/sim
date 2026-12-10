@@ -6,9 +6,9 @@ import { ActionService } from "./action.service";
 export class ActionController {
   constructor(private readonly service: ActionService) {}
 
-  perform = (req: Request, res: Response): void => {
+  perform = async (req: Request, res: Response): Promise<void> => {
     try {
-      const company = this.service.performAction(
+      const company = await this.service.performAction(
         String(req.params.id),
         req.body,
       );

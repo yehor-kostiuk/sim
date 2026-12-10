@@ -12,10 +12,15 @@ export async function apiRequest<T>(
     ...options,
   });
 
-  const data = await response.json();
+  if (response.status === 204) {
+    return undefined as T;
+  }
+
+  const rawText = await response.text();
+  const data = rawText ? (JSON.parse(rawText) as unknown) : null;
 
   if (!response.ok) {
-    const error = data as ApiError;
+    const error = (data ?? {}) as ApiError;
     throw new Error(error.message || "Помилка запиту до сервера");
   }
 

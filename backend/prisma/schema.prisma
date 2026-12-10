@@ -1,0 +1,60 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+
+model CompanyRecord {
+  id               String   @id
+  name             String
+  stage            String
+  state            String
+  balance          Float
+  reputation       Float
+  productQuality   Float
+  currentWeek      Int
+  actionsRemaining Int
+  activeEventJson  String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  employees EmployeeRecord[]
+  snapshots WeeklySnapshotRecord[]
+
+  @@map("companies")
+}
+
+model EmployeeRecord {
+  id           String @id
+  companyId    String
+  name         String
+  role         String
+  salary       Float
+  productivity Float
+  satisfaction Float
+
+  company CompanyRecord @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@index([companyId])
+  @@map("employees")
+}
+
+model WeeklySnapshotRecord {
+  id             Int    @id @default(autoincrement())
+  companyId      String
+  weekNumber     Int
+  revenue        Float
+  expenses       Float
+  endingBalance  Float
+  reputation     Float
+  productQuality Float
+  teamSize       Int
+
+  company CompanyRecord @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@unique([companyId, weekNumber])
+  @@map("weekly_snapshots")
+}

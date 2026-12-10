@@ -14,7 +14,7 @@ export class CompanyService {
     private readonly eventEngine: EventEngine,
   ) {}
 
-  createCompany(dto: CreateCompanyRequest): CompanyDto {
+  async createCompany(dto: CreateCompanyRequest): Promise<CompanyDto> {
     const trimmedName = dto?.name?.trim() ?? "";
 
     if (trimmedName.length < 2 || trimmedName.length > 40) {
@@ -26,17 +26,18 @@ export class CompanyService {
     }
 
     const company = Company.create(trimmedName);
-    this.repository.save(company);
+    await this.repository.save(company);
 
     return company.toDto();
   }
 
-  getAllCompanies(): CompanyDto[] {
-    return this.repository.findAll().map((company) => company.toDto());
+  async getAllCompanies(): Promise<CompanyDto[]> {
+    const companies = await this.repository.findAll();
+    return companies.map((company) => company.toDto());
   }
 
-  getCompanyById(id: string): CompanyDto {
-    const company = this.repository.findById(id);
+  async getCompanyById(id: string): Promise<CompanyDto> {
+    const company = await this.repository.findById(id);
 
     if (!company) {
       throw new DomainError(
@@ -49,8 +50,8 @@ export class CompanyService {
     return company.toDto();
   }
 
-  advanceWeek(id: string): CompanyDto {
-    const company = this.repository.findById(id);
+  async advanceWeek(id: string): Promise<CompanyDto> {
+    const company = await this.repository.findById(id);
 
     if (!company) {
       throw new DomainError(
@@ -66,13 +67,13 @@ export class CompanyService {
       company.activeEvent = this.eventEngine.generateRandomEvent();
     }
 
-    this.repository.save(company);
+    await this.repository.save(company);
 
     return company.toDto();
   }
 
-  getCompanySnapshots(id: string): WeeklySnapshotDto[] {
-    const company = this.repository.findById(id);
+  async getCompanySnapshots(id: string): Promise<WeeklySnapshotDto[]> {
+    const company = await this.repository.findById(id);
 
     if (!company) {
       throw new DomainError(
@@ -83,5 +84,17 @@ export class CompanyService {
     }
 
     return [...company.snapshots];
+  }
+
+  async deleteCompany(id: string): Promise<void> {
+    const deleted = await this.repository.delete(id);
+
+    if (!deleted) {
+      throw new DomainError(
+        404,
+        "COMPANY_NOT_FOUND",
+        "Компанію з таким ідентифікатором не знайдено.",
+      );
+    }
   }
 }
