@@ -5,13 +5,20 @@ import {
 } from "@sim/shared";
 import { DomainError } from "../../shared/domain-error";
 import { EventEngine } from "../events/event.engine";
+import {
+  CompanyFilterCriteria,
+  CompanyFilterRule,
+} from "./company-filter.rule";
 import { Company } from "./company.model";
 import { ICompanyRepository } from "./company.repository";
+import { EmployeeRetentionRule } from "./employee-retention.rule";
 
 export class CompanyService {
   constructor(
     private readonly repository: ICompanyRepository,
     private readonly eventEngine: EventEngine,
+    private readonly retentionRule: EmployeeRetentionRule = new EmployeeRetentionRule(),
+    private readonly filterRule: CompanyFilterRule = new CompanyFilterRule(),
   ) {}
 
   async createCompany(dto: CreateCompanyRequest): Promise<CompanyDto> {
@@ -31,9 +38,13 @@ export class CompanyService {
     return company.toDto();
   }
 
-  async getAllCompanies(): Promise<CompanyDto[]> {
+  async getAllCompanies(
+    criteria?: CompanyFilterCriteria,
+  ): Promise<CompanyDto[]> {
     const companies = await this.repository.findAll();
-    return companies.map((company) => company.toDto());
+    return this.filterRule
+      .filter(companies, criteria)
+      .map((company) => company.toDto());
   }
 
   async getCompanyById(id: string): Promise<CompanyDto> {
@@ -61,7 +72,7 @@ export class CompanyService {
       );
     }
 
-    company.advanceWeek();
+    company.advanceWeek(this.retentionRule);
 
     if (company.state === "Active") {
       company.activeEvent = this.eventEngine.generateRandomEvent();
