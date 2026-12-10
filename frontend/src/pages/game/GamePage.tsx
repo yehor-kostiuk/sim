@@ -210,6 +210,17 @@ export function GamePage() {
 
       {actionError && <p className={styles["game-error"]}>{actionError}</p>}
 
+      {company.warnings.length > 0 && (
+        <div className={styles["warning-banner"]}>
+          <strong>Попередження щодо персоналу:</strong>
+          <ul style={{ margin: "6px 0 0 18px", padding: 0 }}>
+            {company.warnings.map((warning, index) => (
+              <li key={index}>{warning}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       {isGameOver && (
         <div className={`${styles["game-banner"]} ${bannerVariantClass}`}>
           <strong>
@@ -227,7 +238,7 @@ export function GamePage() {
             {company.stage} ({company.state})
           </strong>
         </div>
-        <div className={styles["stat-label"]}>
+        <div className={styles["stat-card"]}>
           <div className={styles["stat-label"]}>Баланс</div>
           <strong>${company.balance}</strong>
         </div>
@@ -334,6 +345,32 @@ export function GamePage() {
           </ul>
         )}
       </div>
+
+      {company.dismissals.length > 0 && (
+        <div className={styles["section-block"]}>
+          <h2 className={styles["section-title"]}>
+            Сповіщення про звільнення ({company.dismissals.length})
+          </h2>
+          <ul className={styles["team-list"]}>
+            {company.dismissals.map((item) => (
+              <li
+                key={item.id}
+                className={styles["team-item"]}
+                style={{ borderColor: "#fca5a5", backgroundColor: "#fef2f2" }}
+              >
+                <div>
+                  <strong>
+                    Тиждень #{item.weekNumber}: {item.employeeName} ({item.role}
+                    )
+                  </strong>{" "}
+                  — залишив(ла) компанію
+                </div>
+                <div className={styles["action-meta"]}>{item.reason}</div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       <div className={styles["game-actions"]}>
         <button

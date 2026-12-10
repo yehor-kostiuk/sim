@@ -1,45 +1,127 @@
 .start-form {
   display: flex;
-  gap: 8px;
+  align-items: center;
+  gap: 10px;
   margin: 16px 0;
+  flex-wrap: wrap;
 }
 
 .start-input {
-  padding: 8px;
+  padding: 9px 12px;
   width: 280px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 14px;
+  outline: none;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.start-input::placeholder {
+  color: #94a3b8;
+}
+
+.start-input:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
 }
 
 .start-button {
-  padding: 8px 16px;
+  padding: 9px 18px;
+  border: 1px solid #1d4ed8;
+  border-radius: 8px;
+  background: #2563eb;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.start-button:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+
+.start-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
 }
 
 .start-error {
   color: #b91c1c;
   background: #fee2e2;
-  padding: 8px 12px;
+  border: 1px solid #fca5a5;
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin: 12px 0;
+  font-size: 14px;
 }
 
 .start-divider {
   margin: 24px 0;
   border: none;
-  border-top: 1px solid #ddd;
+  border-top: 1px solid #e2e8f0;
 }
 
 .start-empty {
-  color: #666;
+  color: #64748b;
+  font-size: 14px;
+  margin: 12px 0;
 }
 
 .company-list {
   list-style: none;
   padding: 0;
+  margin: 12px 0 0;
   display: grid;
-  gap: 8px;
+  gap: 10px;
 }
 
 .company-item {
-  border: 1px solid #ddd;
-  padding: 12px 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #ffffff;
+  padding: 14px 16px;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 12px;
+  color: #0f172a;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    transform 0.1s ease;
+}
+
+.company-item:hover {
+  background: #f8fafc;
+  border-color: #93c5fd;
+  transform: translateY(-1px);
+}
+
+.company-item a {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 14px;
+  border-radius: 8px;
+  border: 1px solid #93c5fd;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.company-item a:hover {
+  background: #dbeafe;
+  border-color: #60a5fa;
 }
