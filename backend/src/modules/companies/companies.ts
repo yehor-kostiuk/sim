@@ -1,11 +1,20 @@
 import { Router } from "express";
 import { EventEngine } from "../events/event.engine";
+import { CompanyFilterRule } from "./company-filter.rule";
 import { companyRepository } from "./company.repository";
 import { CompanyService } from "./company.service";
 import { CompanyController } from "./company.controller";
+import { EmployeeRetentionRule } from "./employee-retention.rule";
 
 const eventEngine = new EventEngine();
-const companyService = new CompanyService(companyRepository, eventEngine);
+const retentionRule = new EmployeeRetentionRule();
+const filterRule = new CompanyFilterRule();
+const companyService = new CompanyService(
+  companyRepository,
+  eventEngine,
+  retentionRule,
+  filterRule,
+);
 const companyController = new CompanyController(companyService);
 
 export const companiesRouter = Router();

@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { ApiError } from "@sim/shared";
+import { ApiError, CompanyStage } from "@sim/shared";
 import { DomainError } from "../../shared/domain-error";
 import { CompanyService } from "./company.service";
 
@@ -15,9 +15,16 @@ export class CompanyController {
     }
   };
 
-  getAll = async (_req: Request, res: Response): Promise<void> => {
+  getAll = async (req: Request, res: Response): Promise<void> => {
     try {
-      const companies = await this.service.getAllCompanies();
+      const search =
+        typeof req.query.search === "string" ? req.query.search : undefined;
+      const stage =
+        typeof req.query.stage === "string"
+          ? (req.query.stage as CompanyStage)
+          : undefined;
+
+      const companies = await this.service.getAllCompanies({ search, stage });
       res.status(200).json(companies);
     } catch (err) {
       this.handleError(res, err);
