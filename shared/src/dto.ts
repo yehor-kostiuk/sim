@@ -33,6 +33,15 @@ export interface WeeklySnapshotDto {
   teamSize: number;
 }
 
+export interface DismissalDto {
+  id: string;
+  weekNumber: number;
+  employeeName: string;
+  role: EmployeeRole;
+  reason: string;
+  createdAt: string;
+}
+
 export interface CompanyDto {
   id: string;
   name: string;
@@ -45,6 +54,8 @@ export interface CompanyDto {
   actionsRemaining: number;
   employees: EmployeeDto[];
   snapshots: WeeklySnapshotDto[];
+  dismissals: DismissalDto[];
+  warnings: string[];
   activeEvent: GameEventDto | null;
 }
 
