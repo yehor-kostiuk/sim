@@ -135,6 +135,23 @@ export function GamePage() {
     }
   };
 
+  const handleDismissEmployee = async (employeeId: string) => {
+    if (!id) return;
+    setActionError(null);
+    setIsBusy(true);
+
+    try {
+      const updated = await companyFacade.dismissEmployee(id, employeeId);
+      setCompany(updated);
+    } catch (err) {
+      setActionError(
+        err instanceof Error ? err.message : "Не вдалося звільнити працівника",
+      );
+    } finally {
+      setIsBusy(false);
+    }
+  };
+
   if (loadError) {
     return (
       <div>
@@ -316,12 +333,22 @@ export function GamePage() {
             {company.employees.map((emp) => (
               <li key={emp.id} className={styles["team-item"]}>
                 <div>
-                  <strong>{emp.name}</strong> — {emp.role}
+                  <div>
+                    <strong>{emp.name}</strong> — {emp.role}
+                  </div>
+                  <div className={styles["action-meta"]}>
+                    ЗП: ${emp.salary}/тиж | Продуктивність: {emp.productivity} |
+                    Задоволеність: {emp.satisfaction}%
+                  </div>
                 </div>
-                <div className={styles["action-meta"]}>
-                  ЗП: ${emp.salary}/тиж | Продуктивність: {emp.productivity} |
-                  Задоволеність: {emp.satisfaction}%
-                </div>
+                <button
+                  type="button"
+                  disabled={isBusy || isBlocked}
+                  onClick={() => handleDismissEmployee(emp.id)}
+                  className={styles["delete-button"]}
+                >
+                  Звільнити
+                </button>
               </li>
             ))}
           </ul>
