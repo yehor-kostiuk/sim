@@ -23,5 +23,9 @@ companiesRouter.post("/", companyController.create);
 companiesRouter.get("/", companyController.getAll);
 companiesRouter.get("/:id", companyController.getById);
 companiesRouter.post("/:id/advance-week", companyController.advanceWeek);
+companiesRouter.delete(
+  "/:id/employees/:employeeId",
+  companyController.dismissEmployee,
+);
 companiesRouter.get("/:id/snapshots", companyController.getSnapshots);
 companiesRouter.delete("/:id", companyController.delete);

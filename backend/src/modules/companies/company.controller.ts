@@ -49,6 +49,18 @@ export class CompanyController {
     }
   };
 
+  dismissEmployee = async (req: Request, res: Response): Promise<void> => {
+    try {
+      const company = await this.service.dismissEmployee(
+        String(req.params.id),
+        String(req.params.employeeId),
+      );
+      res.status(200).json(company);
+    } catch (err) {
+      this.handleError(res, err);
+    }
+  };
+
   getSnapshots = async (req: Request, res: Response): Promise<void> => {
     try {
       const snapshots = await this.service.getCompanySnapshots(
