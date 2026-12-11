@@ -126,7 +126,7 @@ export function GamePage() {
 
     try {
       await companyFacade.deleteCompany(id);
-      navigate(AppRoute.ROOT);
+      void navigate(AppRoute.ROOT);
     } catch (err) {
       setActionError(
         err instanceof Error ? err.message : "Не вдалося видалити компанію",
