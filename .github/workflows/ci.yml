@@ -35,3 +35,11 @@ jobs:
       - name: test backend
         working-directory: ./backend
         run: npm test
+
+      - name: build frontend
+        working-directory: ./frontend
+        run: npm run build
+
+      - name: test frontend
+        working-directory: ./frontend
+        run: npm test
