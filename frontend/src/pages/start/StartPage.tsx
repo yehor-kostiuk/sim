@@ -1,11 +1,7 @@
 import { type FormEvent, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import type {
-  CompanyDto,
-  CompanyStage,
-  CreateCompanyRequest,
-} from "@sim/shared";
-import { apiRequest } from "../../api/client";
+import type { CompanyDto, CompanyStage } from "@sim/shared";
+import { companyFacade } from "../../api/company-facade";
 
 import styles from "./styles.module.css";
 
@@ -21,26 +17,14 @@ export function StartPage() {
   const navigate = useNavigate();
   const [name, setName] = useState("");
   const [search, setSearch] = useState("");
-  const [stageFilter, setStageFilter] = useState<string>("");
+  const [stageFilter, setStageFilter] = useState<CompanyStage | "">("");
   const [companies, setCompanies] = useState<CompanyDto[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
-    const params = new URLSearchParams();
-    if (search.trim()) {
-      params.set("search", search.trim());
-    }
-    if (stageFilter) {
-      params.set("stage", stageFilter);
-    }
-
-    const queryString = params.toString();
-    const url = queryString
-      ? `/api/companies?${queryString}`
-      : "/api/companies";
-
-    apiRequest<CompanyDto[]>(url)
+    companyFacade
+      .getCompanies({ search, stage: stageFilter })
       .then(setCompanies)
       .catch((err: Error) => setError(err.message));
   }, [search, stageFilter]);
@@ -51,11 +35,7 @@ export function StartPage() {
     setIsLoading(true);
 
     try {
-      const payload: CreateCompanyRequest = { name };
-      const created = await apiRequest<CompanyDto>("/api/companies", {
-        method: "POST",
-        body: JSON.stringify(payload),
-      });
+      const created = await companyFacade.createCompany({ name });
       navigate(`/companies/${created.id}`);
     } catch (err) {
       setError(
@@ -103,7 +83,7 @@ export function StartPage() {
         />
         <select
           value={stageFilter}
-          onChange={(e) => setStageFilter(e.target.value)}
+          onChange={(e) => setStageFilter(e.target.value as CompanyStage | "")}
           className={styles["start-input"]}
         >
           <option value="">Усі етапи розвитку</option>

@@ -6,7 +6,7 @@ import type {
   PerformActionRequest,
   ResolveEventRequest,
 } from "@sim/shared";
-import { apiRequest } from "../../api/client";
+import { companyFacade } from "../../api/company-facade";
 import { AppRoute } from "../../enums/app-route";
 import { EventModal } from "../../components/event-modal/EventModal";
 
@@ -61,7 +61,8 @@ export function GamePage() {
   useEffect(() => {
     if (!id) return;
 
-    apiRequest<CompanyDto>(`/api/companies/${id}`)
+    companyFacade
+      .getCompanyById(id)
       .then(setCompany)
       .catch((err: Error) => setLoadError(err.message));
   }, [id]);
@@ -72,13 +73,7 @@ export function GamePage() {
     setIsBusy(true);
 
     try {
-      const updated = await apiRequest<CompanyDto>(
-        `/api/companies/${id}/actions`,
-        {
-          method: "POST",
-          body: JSON.stringify(payload),
-        },
-      );
+      const updated = await companyFacade.performAction(id, payload);
       setCompany(updated);
     } catch (err) {
       setActionError(
@@ -95,12 +90,7 @@ export function GamePage() {
     setIsBusy(true);
 
     try {
-      const updated = await apiRequest<CompanyDto>(
-        `/api/companies/${id}/advance-week`,
-        {
-          method: "POST",
-        },
-      );
+      const updated = await companyFacade.advanceWeek(id);
       setCompany(updated);
     } catch (err) {
       setActionError(
@@ -118,13 +108,7 @@ export function GamePage() {
 
     try {
       const payload: ResolveEventRequest = { optionId };
-      const updated = await apiRequest<CompanyDto>(
-        `/api/companies/${id}/events/resolve`,
-        {
-          method: "POST",
-          body: JSON.stringify(payload),
-        },
-      );
+      const updated = await companyFacade.resolveEvent(id, payload);
       setCompany(updated);
     } catch (err) {
       setEventError(
@@ -141,9 +125,7 @@ export function GamePage() {
     setIsBusy(true);
 
     try {
-      await apiRequest<void>(`/api/companies/${id}`, {
-        method: "DELETE",
-      });
+      await companyFacade.deleteCompany(id);
       navigate(AppRoute.ROOT);
     } catch (err) {
       setActionError(

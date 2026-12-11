@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import type { CompanyDto, WeeklySnapshotDto } from "@sim/shared";
-import { apiRequest } from "../../api/client";
+import { companyFacade } from "../../api/company-facade";
 import { AppRoute } from "../../enums/app-route";
 import { SnapshotChartView } from "../../components/snapshot-chart/SnapshotChartView";
 
@@ -17,8 +17,8 @@ export function AnalyticsPage() {
     if (!id) return;
 
     Promise.all([
-      apiRequest<CompanyDto>(`/api/companies/${id}`),
-      apiRequest<WeeklySnapshotDto[]>(`/api/companies/${id}/snapshots`),
+      companyFacade.getCompanyById(id),
+      companyFacade.getSnapshots(id),
     ])
       .then(([companyData, snapshotData]) => {
         setCompany(companyData);
