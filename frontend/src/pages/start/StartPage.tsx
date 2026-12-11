@@ -36,7 +36,7 @@ export function StartPage() {
 
     try {
       const created = await companyFacade.createCompany({ name });
-      navigate(`/companies/${created.id}`);
+      void navigate(`/companies/${created.id}`);
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Не вдалося створити компанію",
