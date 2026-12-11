@@ -187,6 +187,10 @@ export class Company {
 
     const [dismissedEmployee] = this.employees.splice(index, 1);
 
+    this.warnings = this.warnings.filter(
+      (warning) => !warning.includes(dismissedEmployee.name),
+    );
+
     this.dismissals.push({
       id: randomUUID(),
       weekNumber: this.currentWeek,
