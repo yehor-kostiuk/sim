@@ -61,3 +61,31 @@ describe("Company.dismissEmployee", () => {
     expect(() => company.dismissEmployee("emp-1")).toThrowError(DomainError);
   });
 });
+
+describe("Company.dismissEmployee — очищення попереджень (регресія #18)", () => {
+  it("видаляє попередження про звільненого працівника з масиву warnings", () => {
+    const base = Company.create("Warning Cleanup Startup");
+    const company = Company.rehydrate({
+      ...base.toDto(),
+      employees: [
+        {
+          id: "emp-1",
+          name: "Олена Коваль",
+          role: "Developer",
+          salary: 600,
+          productivity: 20,
+          satisfaction: 15,
+        },
+      ],
+      warnings: [
+        "Увага: працівник Олена Коваль має низьку задоволеність (15%).",
+      ],
+    });
+
+    company.dismissEmployee("emp-1");
+
+    expect(company.employees).toHaveLength(0);
+    expect(company.dismissals).toHaveLength(1);
+    expect(company.warnings).toEqual([]);
+  });
+});

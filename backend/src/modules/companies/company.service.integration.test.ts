@@ -121,4 +121,38 @@ describe("CompanyService — інтеграція правил та збереж
     expect(persisted?.employees).toHaveLength(0);
     expect(persisted?.dismissals).toHaveLength(1);
   });
+
+  it("очищає попередження звільненого працівника під час збереження в репозиторії", async () => {
+    const repo = new InMemoryCompanyRepository();
+    const service = new CompanyService(
+      repo,
+      new EventEngine(),
+      new EmployeeRetentionRule(),
+      new CompanyFilterRule(),
+    );
+
+    const base = Company.create("Warning Repo Startup");
+    const companyWithWarning = Company.rehydrate({
+      ...base.toDto(),
+      employees: [
+        {
+          id: "emp-1",
+          name: "Олена Коваль",
+          role: "Developer",
+          salary: 600,
+          productivity: 20,
+          satisfaction: 15,
+        },
+      ],
+      warnings: [
+        "Увага: працівник Олена Коваль має низьку задоволеність (15%).",
+      ],
+    });
+    await repo.save(companyWithWarning);
+
+    await service.dismissEmployee(companyWithWarning.id, "emp-1");
+
+    const persisted = await repo.findById(companyWithWarning.id);
+    expect(persisted?.warnings).toEqual([]);
+  });
 });
