@@ -50,6 +50,22 @@ describe("CompanyApiFacade", () => {
     expect(created.name).toBe("Nova Tech");
   });
 
+  it("dismissEmployee надсилає DELETE /api/companies/:id/employees/:employeeId", async () => {
+    const fakeHttp = new FakeHttpClient();
+    fakeHttp.nextResponse = {
+      id: "c-1",
+      employees: [],
+      dismissals: [{ id: "d-1", employeeName: "Тарас" }],
+    };
+    const facade = new CompanyApiFacade(fakeHttp);
+
+    const updated = await facade.dismissEmployee("c-1", "emp-7");
+
+    expect(fakeHttp.lastPath).toBe("/api/companies/c-1/employees/emp-7");
+    expect(fakeHttp.lastOptions?.method).toBe("DELETE");
+    expect(updated.employees).toHaveLength(0);
+  });
+
   it("advanceWeek надсилає POST /api/companies/:id/advance-week і прокидає помилку сервера", async () => {
     const fakeHttp = new FakeHttpClient();
     fakeHttp.nextError = new Error(

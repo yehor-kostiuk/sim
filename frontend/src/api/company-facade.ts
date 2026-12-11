@@ -99,6 +99,15 @@ export class CompanyApiFacade {
     );
   }
 
+  dismissEmployee(companyId: string, employeeId: string): Promise<CompanyDto> {
+    return this.httpClient.request<CompanyDto>(
+      `/api/companies/${companyId}/employees/${employeeId}`,
+      {
+        method: "DELETE",
+      },
+    );
+  }
+
   deleteCompany(companyId: string): Promise<void> {
     return this.httpClient.request<void>(`/api/companies/${companyId}`, {
       method: "DELETE",
