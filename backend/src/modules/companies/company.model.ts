@@ -159,6 +159,44 @@ export class Company {
     });
   }
 
+  dismissEmployee(employeeId: string): void {
+    if (this.state !== "Active") {
+      throw new DomainError(
+        400,
+        "GAME_OVER",
+        "Гру для цієї компанії вже завершено.",
+      );
+    }
+
+    if (this.activeEvent !== null) {
+      throw new DomainError(
+        409,
+        "UNRESOLVED_EVENT",
+        "Спочатку прийміть рішення щодо поточної події тижня.",
+      );
+    }
+
+    const index = this.employees.findIndex((emp) => emp.id === employeeId);
+    if (index === -1) {
+      throw new DomainError(
+        404,
+        "EMPLOYEE_NOT_FOUND",
+        "Працівника з таким ідентифікатором не знайдено у штаті.",
+      );
+    }
+
+    const [dismissedEmployee] = this.employees.splice(index, 1);
+
+    this.dismissals.push({
+      id: randomUUID(),
+      weekNumber: this.currentWeek,
+      employeeName: dismissedEmployee.name,
+      role: dismissedEmployee.role,
+      reason: "Звільнено за рішенням керівника",
+      createdAt: new Date().toISOString(),
+    });
+  }
+
   private calculateStage(balance: number): CompanyStage {
     if (balance >= 25000) return "Exit";
     if (balance >= 16000) return "Corporation";

@@ -87,4 +87,38 @@ describe("CompanyService — інтеграція правил та збереж
     expect(stored?.dismissals).toHaveLength(0);
     expect(stored?.snapshots).toHaveLength(1);
   });
+
+  it("звільняє працівника за рішенням керівника та зберігає запис у репозиторії", async () => {
+    const repo = new InMemoryCompanyRepository();
+    const service = new CompanyService(
+      repo,
+      new EventEngine(),
+      new EmployeeRetentionRule(),
+      new CompanyFilterRule(),
+    );
+
+    const company = Company.create("HR Action Lab");
+    company.employees.push({
+      id: "emp-fire",
+      name: "Дмитро",
+      role: "Marketer",
+      salary: 500,
+      productivity: 14,
+      satisfaction: 65,
+    });
+    await repo.save(company);
+
+    const updated = await service.dismissEmployee(company.id, "emp-fire");
+
+    expect(updated.employees).toHaveLength(0);
+    expect(updated.dismissals).toHaveLength(1);
+    expect(updated.dismissals[0].employeeName).toBe("Дмитро");
+    expect(updated.dismissals[0].reason).toBe(
+      "Звільнено за рішенням керівника",
+    );
+
+    const persisted = await repo.findById(company.id);
+    expect(persisted?.employees).toHaveLength(0);
+    expect(persisted?.dismissals).toHaveLength(1);
+  });
 });

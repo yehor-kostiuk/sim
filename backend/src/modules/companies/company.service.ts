@@ -83,6 +83,26 @@ export class CompanyService {
     return company.toDto();
   }
 
+  async dismissEmployee(
+    companyId: string,
+    employeeId: string,
+  ): Promise<CompanyDto> {
+    const company = await this.repository.findById(companyId);
+
+    if (!company) {
+      throw new DomainError(
+        404,
+        "COMPANY_NOT_FOUND",
+        "Компанію з таким ідентифікатором не знайдено.",
+      );
+    }
+
+    company.dismissEmployee(employeeId);
+    await this.repository.save(company);
+
+    return company.toDto();
+  }
+
   async getCompanySnapshots(id: string): Promise<WeeklySnapshotDto[]> {
     const company = await this.repository.findById(id);
 
