@@ -27,6 +27,7 @@
 4. У корені розпакованого пакета встановіть залежності та застосуйте міграції бази даних:
    ```bash
    npm ci
+   npx --workspace=backend prisma generate
    npx --workspace=backend prisma migrate deploy
    ```
 
